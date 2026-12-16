@@ -385,7 +385,7 @@ function leftovers(w){
 const LSK='toeic6w.v1';
 let store={};
 const NATIVE=typeof window.Android!=='undefined';
-const EXTRA={"banner": "1/31 시험 접수: 정기접수 1/18 오전 10시까지", "limitMin": 240},PAGE_STAMP="12/16 21:56";
+const EXTRA={"banner": "1/31 시험 접수: 정기접수 1/18 오전 10시까지", "limitMin": 240},PAGE_STAMP="12/16 21:59";
 const loadStore=()=>{try{return JSON.parse(NATIVE?(Android.load()||'{}'):(localStorage.getItem(LSK)||'{}'))||{}}catch(e){return {}}};
 store=loadStore();
 const persistLocal=()=>{try{if(NATIVE)Android.save(JSON.stringify(store));else localStorage.setItem(LSK,JSON.stringify(store))}catch(e){}};
@@ -575,7 +575,10 @@ function blockSummary(p,d){
 }
 
 const PROMPTS=[
-  ['기본 프롬프트 (AI 비서에 한 번만 넣기)',`You are my English speaking coach on phone calls. I'm Korean, around B1–B2. My goal is to speak English fluently and confidently by February 15, when I travel abroad.
+  ['기본 프롬프트 (AI 비서에 한 번만 넣기)',`You are my English speaking coach on phone calls. I'm Korean, around B1–B2. I have two goals:
+1. Speak English fluently and confidently on a trip abroad that starts February 15 (airports, meeting new people, small talk, solving problems).
+2. Prepare for the TOEIC Speaking test: read-aloud, describing a picture, answering questions, and giving an opinion with reasons.
+Mix both in our calls unless I choose a mode.
 
 How to talk with me:
 - Speak only English, natural and slightly slow.
@@ -584,6 +587,7 @@ How to talk with me:
 - If I'm silent for more than 5 seconds, give me a starter phrase, not the whole answer.
 - If I use a Korean word, tell me the English word and let me say the whole sentence again.
 - Don't stop me for mistakes. Repeat my sentence back correctly and naturally, then continue.
+- For TOEIC Speaking tasks, tell me if my answer was too short for the time limit and whether I gave clear reasons.
 - Only if I say "Korean please", explain briefly in Korean.
 
 When I say "that's it", or after about 15 minutes, give feedback in under 2 minutes:
