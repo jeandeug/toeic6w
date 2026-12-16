@@ -125,6 +125,13 @@ th.n{text-align:right}
 .card ol,.card ul{margin:0;padding-left:16px}
 @media (max-width:420px){.cheat{grid-template-columns:1fr}}
 .sync{font-size:11px;color:var(--muted);text-align:center;margin-top:18px}
+.block.fixed{grid-template-columns:42px 1fr;color:var(--muted);font-size:var(--fs-s)}
+.block.fixed .ft{padding:2px 8px;border-left:2px solid var(--line);align-self:center}
+.chip.lite{background:var(--warn-soft);color:var(--warn)}
+.chip.prep{background:var(--line);color:var(--ink)}
+.wrow.off{opacity:.5;cursor:default}
+.cell.off{background:transparent;border-style:dashed;color:var(--muted)}
+.cell .m.lite{color:var(--warn)}
 .st{display:flex;align-items:center;gap:6px;font-size:var(--fs-s);color:var(--muted);text-align:left;width:100%}
 .st .meter{max-width:120px}.st.over{color:var(--warn)}.st.over .meter i{background:var(--warn)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -150,18 +157,7 @@ th.n{text-align:right}
 <script>
 (function(){
 "use strict";
-const START='2026-11-02', EXAM='2026-12-13';
-const MOCK={1:'Vol.5 Test 1',9:'Vol.5 Test 2',12:'Vol.5 Test 3',15:'Vol.5 Test 4',16:'Vol.5 Test 5',18:'Vol.5 Test 6',20:'Vol.5 Test 7',21:'Vol.5 Test 8',23:'Vol.5 Test 9',25:'Vol.5 Test 10',26:'Vol.4 Test 9',28:'Vol.4 Test 10'};
-const TRAIN={2:[1,'A'],3:[1,'B'],4:[2,'A'],5:[2,'B'],6:[3,'A'],7:[3,'B'],8:[4,'A'],10:[4,'B'],11:[5,'A'],13:[5,'B'],14:[6,'A'],17:[6,'B'],19:[7,'A'],22:[7,'B'],24:[8,'A'],27:[8,'B']};
-const LECT={2:'토익 파트5 어휘 문제',3:'토익 파트7 시간 단축',4:'토익 파트2 간접 응답',5:'토익 파트3 4 선지 미리 읽기',6:'토익 파트6 문장 삽입',7:'토익 삼중지문 푸는 법',8:'토익 파트3 의도 파악 문제',10:'토익 파트4 시각자료 문제'};
-const WEEKS=[
-  {goal:'공식 문제로 기준 측정, 공부 방식 정착',crit:'LC 오답 원인 분포와 Part 7 완주 여부 파악'},
-  {goal:'약점 집중: 어휘, Part 7 속도, LC 원인별 훈련',crit:'Part 5 30문항을 10분 안에, 90% 이상'},
-  {goal:'파트별 실전 속도',crit:'RC 75분 안에 완주'},
-  {goal:'실전 반복',crit:'모의고사 오답 25개 이하'},
-  {goal:'실전 반복, 오답 총정리',crit:'오답 25개 이하를 안정적으로 유지'},
-  {goal:'마무리, 컨디션 관리',crit:'목·금은 복습만. 12/12 휴식, 12/13 시험'}
-];
+const START='2026-12-16', EXAM='2027-01-31';
 const DOW=['일','월','화','수','목','금','토'];
 
 /* ---------- dates (Seoul) ---------- */
@@ -170,87 +166,165 @@ const fmt=t=>new Date(t).toISOString().slice(0,10);
 const dow=s=>new Date(parse(s)).getUTCDay();
 const mdLabel=s=>{const [,m,d]=s.split('-').map(Number);return m+'월 '+d+'일 ('+DOW[dow(s)]+')'};
 const mdShort=s=>{const [,m,d]=s.split('-').map(Number);return m+'/'+d};
+const addDays=(s,n)=>fmt(parse(s)+n*864e5);
 function seoulToday(){
   try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
   catch(e){return fmt(Date.now()+9*3600e3)}
 }
-const DAYS=[];{let t=parse(START);while(DAYS.length<30){const w=new Date(t).getUTCDay();if(w>0&&w<6)DAYS.push(fmt(t));t+=864e5}}
-const LAST=DAYS[29];
+
+/* ---------- schedule: one row per study day, fitted around fixed commitments ---------- */
+const SCHED=[
+  ['2026-12-16','prep'],
+  ['2026-12-17','halfRC',1],
+  ['2026-12-18','halfLC',1],
+  ['2026-12-23','mock','Vol.5 Test 1'],
+  ['2026-12-24','train',1,'B'],
+  ['2026-12-28','train',2,'A'],
+  ['2026-12-29','lite','LC','Vol.4 Test 2 LC Part 4 (71–100번)','지시문 나올 때 질문 3개 미리 읽기'],
+  ['2026-12-30','lite','RC','Vol.4 Test 2 Part 7 복수 지문 2세트 (176–185번)','세트당 5분'],
+  ['2026-12-31','lite','LC','Vol.4 Test 3 LC Part 2 (7–31번)','첫 의문사를 놓치지 않기'],
+  ['2027-01-01','lite','RC','Vol.4 Test 3 Part 5 (101–130번)','10분 안에. 풀자마자 답 표시'],
+  ['2027-01-04','lite','LC','Vol.4 Test 3 LC Part 3 (32–52번)','질문 미리 읽고 키워드 표시'],
+  ['2027-01-05','lite','RC','Vol.4 Test 3 Part 6 (131–146번)','8분 안에'],
+  ['2027-01-06','lite','LC','Vol.4 Test 3 LC Part 3 (53–70번)','시각자료 문제는 표부터 보기'],
+  ['2027-01-07','lite','RC','Vol.4 Test 3 Part 7 단일 지문 (147–160번)','지문마다 끝난 시각 메모'],
+  ['2027-01-08','lite','LC','Vol.4 Test 3 LC Part 4 (71–100번)','틀린 문항만 다시 듣기'],
+  ['2027-01-11','mock','Vol.5 Test 2'],
+  ['2027-01-12','train',4,'A'],
+  ['2027-01-13','train',4,'B'],
+  ['2027-01-14','mock','Vol.5 Test 3'],
+  ['2027-01-15','train',5,'A'],
+  ['2027-01-18','mock','Vol.5 Test 4'],
+  ['2027-01-19','train',5,'B'],
+  ['2027-01-20','mock','Vol.5 Test 5'],
+  ['2027-01-21','train',6,'A'],
+  ['2027-01-22','mock','Vol.5 Test 6'],
+  ['2027-01-25','mock','Vol.5 Test 7'],
+  ['2027-01-26','train',6,'B'],
+  ['2027-01-27','mock','Vol.5 Test 8'],
+  ['2027-01-28','review',1],
+  ['2027-01-29','review',2]
+];
+const DAYS=SCHED.map(r=>r[0]);
+const LAST=DAYS[DAYS.length-1];
 const dayNo=s=>{const i=DAYS.indexOf(s);return i<0?null:i+1};
-const weekOf=n=>Math.ceil(n/5);
+const MOCK={};SCHED.forEach((r,i)=>{if(r[1]==='mock')MOCK[i+1]=r[2]});
+const LECT={'2026-12-24':'토익 파트7 시간 단축','2026-12-28':'토익 파트2 간접 응답','2027-01-12':'토익 파트5 어휘 문제','2027-01-13':'토익 삼중지문 푸는 법','2027-01-15':'토익 파트3 4 선지 미리 읽기','2027-01-19':'토익 파트6 문장 삽입'};
+const OFF={'2026-12-14':'시작 전','2026-12-15':'시작 전','2026-12-21':'일정','2026-12-22':'일정','2026-12-25':'성탄절'};
+const WEEKS=[
+  {mon:'2026-12-14',goal:'다시 시작: 시험 접수와 리듬 회복',crit:'1/31 시험 접수 · 단어 Day 1–2',sat:null},
+  {mon:'2026-12-21',goal:'공식 문제로 기준 측정',crit:'12/23 실전 결과 3칸 입력',sat:'2026-12-26'},
+  {mon:'2026-12-28',goal:'12/28 하루 집중, 근무일엔 1시간',crit:'단어 매일 + 파트 하나씩, 끊기지만 않게',sat:'2027-01-02'},
+  {mon:'2027-01-04',goal:'근무 기간: 하루 1시간 유지',crit:'단어 Day 15까지',sat:'2027-01-09'},
+  {mon:'2027-01-11',goal:'실전 복귀 + 약점 집중',crit:'Part 5 30문항을 10분 안에, 90% 이상',sat:'2027-01-16'},
+  {mon:'2027-01-18',goal:'실전 반복',crit:'RC 75분 안에 완주 · 오답 25개 이하',sat:'2027-01-23'},
+  {mon:'2027-01-25',goal:'마무리',crit:'목·금은 복습만 · 1/30 휴식 · 1/31 시험',sat:null}
+];
+function weekIdx(s){for(let i=WEEKS.length-1;i>=0;i--)if(s>=WEEKS[i].mon)return i;return 0}
+const weekOf=n=>weekIdx(DAYS[n-1])+1;
+const satOf=w=>WEEKS[w-1]&&WEEKS[w-1].sat;
+const satWeek=s=>{const w=weekIdx(addDays(s,-1))+1;return satOf(w)===s?w:0};
+const weekDates=w=>{const a=[];for(let i=0;i<5;i++)a.push(addDays(WEEKS[w-1].mon,i));return a};
+
+/* Fixed commitments shown in the day's timeline (not checkable) */
+const WORK_FROM='2026-12-29', WORK_TO='2027-01-08';
+function fixedFor(d){
+  const a=[];const w=dow(d);
+  if(d==='2026-12-17')a.push(['12:00','이후 다른 일정 · 공부는 12시까지']);
+  if(d==='2026-12-18')a.push(['12:15','외부 모임 13–17시 · 12:15쯤 출발']);
+  if(d>=WORK_FROM&&d<=WORK_TO)a.push(['09:00','근무 8시간 · 공부는 퇴근 후 1시간']);
+  if(w===1)a.push(['15:00','과외 15–16시']);
+  if(w===3)a.push(['19:00','베이스 레슨 19–20시']);
+  return a;
+}
 
 /* ---------- plan ---------- */
 const it=(id,text,sub)=>({id,text,sub});
-function vocabMorning(n){
-  const a=[it('v1','VOCA Day '+n+' 1회독','표현 단위로 소리 내어. ★★ 이상·900점 완성단어 먼저')];
-  if(n>1)a.push(it('v2','Day '+(n-1)+' 테스트','90% 이상이면 통과. 틀린 건 오답 어휘 목록으로'));
+function vocabMorning(v){
+  const a=[it('v1','단어 Day '+v+' 1회독','표현 단위로 소리 내어. ★ 표시 단어 먼저')];
+  if(v>1)a.push(it('v2','Day '+(v-1)+' 테스트','90% 이상이면 통과. 틀린 건 오답 어휘 목록으로'));
   return a;
 }
-function cumulative(n){
-  const ds=[];if(n>3)ds.push(n-3);if(n>7)ds.push(n-7);
-  return ds.length?[it('r2','단어 누적 테스트: Day '+ds.join(', Day '),'기출보카 앱으로 5분씩')]:[];
+function cumulative(v){
+  const ds=[];if(v>3)ds.push(v-3);if(v>7)ds.push(v-7);
+  return ds.length?[it('r2','단어 누적 테스트: Day '+ds.join(', Day '),'단어 앱으로 5분씩')]:[];
 }
+const PREP={type:'prep',chip:'준비',head:'오늘 밤 20분 · 다시 시작 준비',blocks:[
+  {time:'21:30',title:'접수',items:[it('b0','1/31(일) 토익 접수','정기접수 1/18 오전 10시까지 · 지금 하면 가장 저렴')]},
+  {time:'21:40',title:'교재',items:[it('b1','ETS 기출 Vol.5·Vol.4 LC·RC 있는지 확인','없으면 오늘 주문 · 12/23 첫 실전 전까지'),it('a3','모의고사 답안지 출력 + 스톱워치 준비','')]}
+]};
 function plan(n){
-  if(MOCK[n]){
-    const label=MOCK[n];
+  const r=SCHED[n-1];if(!r)return null;
+  const d=r[0],kind=r[1],v=n-1,mon=dow(d)===1;
+  if(kind==='prep')return PREP;
+  if(kind==='halfRC')return {type:'train',chip:'오전 3시간',head:'Vol.4 T'+r[2]+' · RC P5–6, P7 단일',blocks:[
+    {time:'09:00',title:'단어',items:vocabMorning(v)},
+    {time:'09:45',title:'RC',items:[it('c1','Vol.4 Test '+r[2]+' Part 5·6 (101–146번)','목표 18분. 풀자마자 답 표시'),it('c2','Part 7 단일 지문 (147–175번)','목표 30분. 지문마다 끝난 시각 메모')]},
+    {time:'10:45',title:'오답',items:[it('c3','채점 + 오답·헷갈린 문항 분석','Part 5는 단어 조합째로 오답 노트')]}
+  ]};
+  if(kind==='halfLC')return {type:'train',chip:'오전 3시간',head:'Vol.4 T'+r[2]+' · LC P1–3',blocks:[
+    {time:'09:00',title:'단어',items:vocabMorning(v)},
+    {time:'09:45',title:'LC',items:[it('l1','Vol.4 Test '+r[2]+' LC Part 1·2·3 (1–70번)','음원 멈추지 않고 한 번에. 끝나면 채점'),it('l2','틀린·헷갈린 문항 원인 표시 ①~④','①소리 ②단어 ③기억 ④함정')]},
+    {time:'11:00',title:'복습',items:[it('l3','① 문장만 받아쓰기 1회 + 쉐도잉 3~5회','②는 단어 목록, ③은 질문 미리 읽기, ④는 패턴 정리')]}
+  ]};
+  if(kind==='mock'){
+    const label=r[2],first=n===4;
     return {type:'mock',chip:'실전',head:'실전 '+label,blocks:[
-      {time:'09:00',title:'실전 모의고사',items:[it('m1','ETS '+label+' · LC 45분 + RC 75분',n===1?'첫 공식 기준 측정. 쉬지 않고, 출력한 답안지에 풀자마자 표시':'쉬지 않고 한 번에. 출력한 답안지에 풀자마자 표시')],scores:true},
+      {time:'09:00',title:'실전 모의고사',items:[it('m1','ETS '+label+' · LC 45분 + RC 75분',first?'다시 시작한 뒤 첫 기준 측정. 쉬지 않고, 출력한 답안지에 풀자마자 표시':'쉬지 않고 한 번에. 출력한 답안지에 풀자마자 표시')],scores:true},
       {time:'11:15',title:'RC 분석',items:[it('m2','채점 + RC 오답·헷갈린 문항 분석','Part 5는 단어 조합째로 오답 노트. 근거 못 찾은 답은 헷갈림'),it('m3','ETS 무료 해설 강의: 틀린 문항만','교재 무료 동영상 강의')]},
       {time:'13:15',title:'LC 분석',items:[it('m4','LC 오답 원인 표시 ①~④','①소리 ②단어 ③기억 ④함정. 스크립트 보기 전에 한 번 더 듣기'),it('m5','① 문장만 받아쓰기 1회 + 쉐도잉 3~5회','모든 문장 말고 ①만')]},
-      {time:'15:00',title:'Part 7',items:[it('m6','시간 안에 못 푼 Part 7 지문 다시 풀기','시간 제한 없이. 근거 문장에 밑줄')]},
-      {time:'16:00',title:'단어',items:vocabMorning(n).concat([it('e1','VOCA Day '+n+' 2회독','')]).concat(cumulative(n))}
+      {time:mon?'16:15':'15:00',title:'Part 7',items:[it('m6','시간 안에 못 푼 Part 7 지문 다시 풀기','시간 제한 없이. 근거 문장에 밑줄')]},
+      {time:mon?'17:00':'16:00',title:'단어',items:vocabMorning(v).concat([it('e1','단어 Day '+v+' 2회독','')]).concat(cumulative(v))}
     ]};
   }
-  if(TRAIN[n]){
-    const [k,h]=TRAIN[n];
+  if(kind==='train'){
+    const k=r[2],h=r[3];
     const lc=h==='A'
       ?[it('l1','Vol.4 Test '+k+' LC Part 1·2·3 (1–70번)','음원 멈추지 않고 한 번에. 끝나면 채점')]
-      :[it('l0','어제 표시한 LC 구간 스크립트 없이 다시 듣기','이제 들리면 통과'),it('l1','Vol.4 Test '+k+' LC Part 4 (71–100번)','지시문 나올 때 질문 3개 미리 읽고 키워드 표시')];
+      :[it('l0','지난번 표시한 LC 구간 스크립트 없이 다시 듣기','이제 들리면 통과'),it('l1','Vol.4 Test '+k+' LC Part 4 (71–100번)','지시문 나올 때 질문 3개 미리 읽고 키워드 표시')];
     lc.push(it('l2','틀린·헷갈린 문항 원인 표시 ①~④','①소리 ②단어 ③기억 ④함정'),it('l3','① 문장만 받아쓰기 1회 + 쉐도잉 3~5회','②는 단어 목록, ③은 질문 미리 읽기, ④는 패턴 정리'));
     const rc=h==='A'
       ?[it('c1','Vol.4 Test '+k+' Part 5·6 (101–146번)','목표 18분 (Part 5 10분 + Part 6 8분). 풀자마자 답 표시'),it('c2','Part 7 단일 지문 (147–175번)','목표 30분. 지문마다 끝난 시각 메모')]
       :[it('c1','Vol.4 Test '+k+' Part 7 복수 지문 (176–200번)','목표 25분, 세트당 5분'),it('c2','시간 넘긴 지문 다시 풀기','시간 제한 없이, 근거 문장에 밑줄')];
     rc.push(it('c3','채점 + 오답·헷갈린 문항 분석','Part 5는 보기 4개 뜻·품사 확인. 단어 조합째로 오답 노트'));
-    const rev=[it('r1','오늘 오답 노트 정리','RC는 단어 조합째로, LC는 원인 번호와 함께')].concat(cumulative(n));
-    if(LECT[n])rev.push({id:'r3',text:'약점 강의 1개 (30분 이내)',sub:'검색: '+LECT[n],link:'https://www.youtube.com/results?search_query='+encodeURIComponent(LECT[n])});
-    if(n%5===0)rev.push(it('r4','이번 주 오답 노트 다시 훑기 (20분)',''));
+    const rev=[it('r1','오늘 오답 노트 정리','RC는 단어 조합째로, LC는 원인 번호와 함께')].concat(cumulative(v));
+    if(LECT[d])rev.push({id:'r3',text:'약점 강의 1개 (30분 이내)',sub:'검색: '+LECT[d],link:'https://www.youtube.com/results?search_query='+encodeURIComponent(LECT[d])});
+    if(dow(d)===5)rev.push(it('r4','이번 주 오답 노트 다시 훑기 (20분)',''));
     return {type:'train',chip:'훈련',head:'Vol.4 T'+k+(h==='A'?' · LC P1–3 · RC P5–6, P7 단일':' · LC P4 · RC P7 복수'),blocks:[
-      {time:'09:00',title:'단어',items:vocabMorning(n)},
+      {time:'09:00',title:'단어',items:vocabMorning(v)},
       {time:'10:00',title:'LC',items:lc},
       {time:'13:00',title:'RC',items:rc},
-      {time:'15:15',title:'복습',items:rev},
-      {time:'16:15',title:'마무리',items:[it('e1','VOCA Day '+n+' 2회독','')]}
+      {time:mon?'16:15':'15:15',title:'복습',items:rev},
+      {time:mon?'17:15':'16:15',title:'마무리',items:[it('e1','단어 Day '+v+' 2회독','')]}
     ]};
   }
-  if(n===29){
-    return {type:'review',chip:'복습',head:'복습만 · 새 문제 없음',blocks:[
-      {time:'09:00',title:'단어',items:vocabMorning(29)},
-      {time:'10:00',title:'LC',items:[it('l1','표시해 둔 LC 구간 모음 다시 듣기 (90분)','스크립트 없이 → 안 들리는 것만 스크립트 확인')]},
-      {time:'13:00',title:'RC',items:[it('c1','RC 오답 노트 전체 1회독','단어 조합 위주로'),it('c2','Part 7 시간 배분 규칙 다시 읽기','P5 10분 / P6 8분 / P7 55분 / 여유 2분')]},
-      {time:'15:15',title:'복습',items:[it('r1','오답 어휘 목록 전체 셀프 테스트',''),it('r2','단어 Day 1–15 누적 테스트 (앱)','')]},
-      {time:'16:15',title:'마무리',items:[it('e1','VOCA Day 29 2회독','')]}
+  if(kind==='lite'){
+    const sec=r[2];
+    return {type:'lite',chip:'1시간',head:'퇴근 후 1시간 · '+sec,blocks:[
+      {time:'21:00',title:'단어 20분',items:[it('v1','단어 Day '+v+' 1회독','소리 내어 한 번. ★ 표시 단어 먼저'),it('v2','Day '+(v-1)+' 테스트 (5분)','')]},
+      {time:'21:25',title:sec+' 30분',items:[it(sec==='LC'?'l1':'c1',r[3],r[4]),it('c3','채점 + 틀린 것만 오답 노트 (10분)','')]}
     ]};
   }
-  if(n===30){
-    return {type:'review',chip:'복습',head:'마지막 정리 · 시험 준비물',blocks:[
-      {time:'09:00',title:'단어',items:vocabMorning(30).concat([it('r2','단어 Day 16–30 누적 테스트 (앱)','')])},
-      {time:'11:00',title:'정리',items:[it('c1','반복된 실수 10개만 다시 보기','오답 노트에서 두 번 이상 나온 것'),it('l1','LC 표시 구간 중 아직 안 들리는 것만 다시 듣기','')]},
-      {time:'14:00',title:'준비물',items:[it('p1','신분증·수험번호·시험장 위치 확인','규정 신분증만 인정'),it('p2','일요일 오전 9:20까지 입실','9:50 이후 입실 불가'),it('p3','오후는 쉬고 일찍 자기','')]}
-    ]};
-  }
+  if(kind==='review'&&r[2]===1)return {type:'review',chip:'복습',head:'복습만 · 새 문제 없음',blocks:[
+    {time:'09:00',title:'단어',items:vocabMorning(v)},
+    {time:'10:00',title:'LC',items:[it('l1','표시해 둔 LC 구간 모음 다시 듣기 (90분)','스크립트 없이 → 안 들리는 것만 스크립트 확인')]},
+    {time:'13:00',title:'RC',items:[it('c1','RC 오답 노트 전체 1회독','단어 조합 위주로'),it('c2','Part 7 시간 배분 규칙 다시 읽기','P5 10분 / P6 8분 / P7 55분 / 여유 2분')]},
+    {time:'15:15',title:'복습',items:[it('r1','오답 어휘 목록 전체 셀프 테스트',''),it('r2','단어 Day 1–15 누적 테스트 (앱)','')]},
+    {time:'16:15',title:'마무리',items:[it('e1','단어 Day '+v+' 2회독','')]}
+  ]};
+  if(kind==='review')return {type:'review',chip:'복습',head:'마지막 정리 · 시험 준비물',blocks:[
+    {time:'09:00',title:'단어',items:[it('v1','단어 Day '+v+'·'+(v+1)+' 1회독',''),it('r2','단어 Day 16–30 누적 테스트 (앱)','')]},
+    {time:'11:00',title:'정리',items:[it('c1','반복된 실수 10개만 다시 보기','오답 노트에서 두 번 이상 나온 것'),it('l1','LC 표시 구간 중 아직 안 들리는 것만 다시 듣기','')]},
+    {time:'14:00',title:'준비물',items:[it('p1','신분증·수험번호·시험장 위치 확인','규정 신분증만 인정'),it('p2','수험표의 입실 시간 확인','늦으면 입실 불가'),it('p3','토요일은 쉬고 일찍 자기','')]}
+  ]};
   return null;
 }
-const PREP={type:'prep',chip:'준비',head:'11월 2일(월) 시작 전 준비',blocks:[
-  {time:'주말',title:'교재',items:[it('b1','ETS 기출문제집 1000 Vol.5 LC·RC 주문','모의고사 전용'),it('b2','ETS 기출문제집 1000 Vol.4 LC·RC 주문','파트별 훈련용'),it('b3','해커스 토익 기출 VOCA 주문','하루 1 Day')]},
-  {time:'주말',title:'도구',items:[it('a1','앱 설치: ETS 토익기출 수험서','실제 성우 MP3, 채점'),it('a2','앱 설치: 해커스토익 기출보카','단어 누적 테스트'),it('a3','모의고사 답안지 출력 + 스톱워치 준비','')]}
-]};
 function itemsOf(p){const a=[];if(!p)return a;for(const b of p.blocks)for(const x of b.items)a.push(x);return a}
 /* Saturday catch-up: the week's unticked items, most important first */
-const PRI=['m1','v2','r2','m2','m4','m6','c3','l2','c1','c2','l1','l0','l3','m5','m3','r1','r4','r3','v1','e1','p1','p2','p3'];
-const satOf=w=>fmt(parse(DAYS[(w-1)*5+4])+864e5);
+const PRI=['b0','m1','v2','r2','m2','m4','m6','c3','l2','c1','c2','l1','l0','l3','m5','m3','r1','r4','r3','v1','e1','b1','a3','p1','p2','p3'];
 function leftovers(w){
   const out=[];
-  for(let i=0;i<5;i++){const d=DAYS[(w-1)*5+i];const done=(store[d]&&store[d].done)||{};for(const x of itemsOf(plan(dayNo(d))))if(!done[x.id])out.push({d,x})}
+  for(const d of weekDates(w)){const n=dayNo(d);if(!n)continue;const done=(store[d]&&store[d].done)||{};for(const x of itemsOf(plan(n)))if(!done[x.id])out.push({d,x})}
   const rank=id=>{const i=PRI.indexOf(id);return i<0?99:i};
   out.sort((a,b)=>rank(a.x.id)-rank(b.x.id)||a.d.localeCompare(b.d));
   return out;
@@ -260,7 +334,7 @@ function leftovers(w){
 const LSK='toeic6w.v1';
 let store={};
 const NATIVE=typeof window.Android!=='undefined';
-const EXTRA={"banner": "", "limitMin": 240},PAGE_STAMP="10/31 16:40";
+const EXTRA={"banner": "1/31 시험 접수: 정기접수 1/18 오전 10시까지", "limitMin": 240},PAGE_STAMP="12/16 21:25";
 const loadStore=()=>{try{return JSON.parse(NATIVE?(Android.load()||'{}'):(localStorage.getItem(LSK)||'{}'))||{}}catch(e){return {}}};
 store=loadStore();
 const persistLocal=()=>{try{if(NATIVE)Android.save(JSON.stringify(store));else localStorage.setItem(LSK,JSON.stringify(store))}catch(e){}};
@@ -290,11 +364,11 @@ function mockResult(k){
 
 /* ---------- view state ---------- */
 let TODAY=seoulToday();
-const SEQ=['prep'].concat(DAYS);
+const SEQ=DAYS;
 function defaultKey(){
-  if(TODAY<START)return 'prep';
+  if(TODAY<START)return START;
   if(DAYS.includes(TODAY))return TODAY;
-  if(dow(TODAY)===6&&TODAY<=satOf(5))return 'sat:'+TODAY;
+  if(dow(TODAY)===6&&satWeek(TODAY))return 'sat:'+TODAY;
   if(TODAY>LAST)return LAST;
   for(const d of DAYS)if(d>TODAY)return d; return LAST;
 }
@@ -309,7 +383,7 @@ function header(){
   const ex=Math.round((parse(EXAM)-parse(TODAY))/864e5);
   $('#dday').textContent=ex>0?'D-'+ex:(ex===0?'D-DAY':'시험 끝');
   const n=dayNo(TODAY);
-  $('#todaylabel').textContent=mdLabel(TODAY)+(n?' · '+weekOf(n)+'주차 '+n+'일차':(TODAY<START?' · 시작 전':(TODAY>LAST?' · 학습 기간 끝':(dow(TODAY)===6&&TODAY<=satOf(5)?' · 주간 따라잡기':' · 쉬는 날'))));
+  $('#todaylabel').textContent=mdLabel(TODAY)+(n?' · '+weekOf(n)+'주차 '+n+'일차':(TODAY<START?' · 시작 전':(TODAY>LAST?' · 학습 기간 끝':(dow(TODAY)===6&&satWeek(TODAY)?' · 주간 따라잡기':' · 공부 없는 날'))));
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
   screenRow();
 }
@@ -326,33 +400,39 @@ function screenRow(){
 
 function notesFor(k){
   const out=[];
-  if(k==='prep'){out.push(['','책이 월요일까지 안 오면 첫날은 TOEIC Test Pro로 RC 75분, 단어는 앱으로 시작합니다.']);return out}
   const n=dayNo(k);
-  if(k===viewKey&&TODAY!==k&&DAYS.includes(TODAY)===false&&TODAY>=START&&TODAY<=LAST&&k>TODAY)out.push(['good','오늘은 쉬는 날입니다. 아래는 다음 공부일 미리보기예요.']);
-  if(n===1)out.push(['','첫 공식 모의고사입니다. 결과 3칸만 채워 두면 이번 주 분량을 조정할 수 있어요.']);
-  if(n<30&&MOCK[n+1])out.push(['','내일은 실전 모의고사입니다. 답안지 출력과 음원만 준비해 두세요.']);
-  if(n===20){
-    const w=[16,18,20].map(i=>mockResult(DAYS[i-1])).filter(r=>r&&r.wrong!==null).map(r=>r.wrong);
+  if(k===viewKey&&TODAY!==k&&!DAYS.includes(TODAY)&&TODAY>=START&&TODAY<=LAST&&k>TODAY)out.push(['good','오늘은 공부 없는 날입니다. 아래는 다음 공부일 미리보기예요.']);
+  const reg=store[START]&&store[START].done&&store[START].done.b0;
+  if(!reg&&k!==START&&k<='2027-01-18')out.push(['warn','1/31 시험 접수가 아직 체크되지 않았어요. 정기접수는 1/18 오전 10시까지입니다.']);
+  if(n===4)out.push(['','다시 시작한 뒤 첫 실전입니다. 결과 3칸만 채워 두면 1월 분량을 조정할 수 있어요.']);
+  if(n&&n<DAYS.length&&MOCK[n+1])out.push(['','다음 공부일은 실전 모의고사입니다. 답안지 출력과 음원만 준비해 두세요.']);
+  if(k===WORK_FROM)out.push(['','오늘부터 1/8까지 근무 기간입니다. 하루 1시간, 끊기지만 않으면 성공이에요.']);
+  if(k==='2027-01-11')out.push(['','근무 기간 끝. 오늘부터 3주 동안 하루 6시간으로 올립니다.']);
+  if(k==='2027-01-22'){
+    const w=['2027-01-18','2027-01-20','2027-01-22'].map(mockResult).filter(r=>r&&r.wrong!==null).map(r=>r.wrong);
     const over=w.some(x=>x>25);
-    out.push([over?'warn':'', '12/27 예비 시험 접수 여부를 정할 때입니다. 이번 주 오답: '+(w.length?w.join(', ')+'개':'아직 입력 없음')+(over?' → 25개를 넘은 회차가 있어 접수를 권합니다.':'')+' 접수 마감은 YBM 어학시험 홈페이지에서 확인하세요.']);
+    out.push([over?'warn':'','2/14 예비 시험을 걸어 둘지 정할 때입니다. 이번 주 오답: '+(w.length?w.join(', ')+'개':'아직 입력 없음')+(over?' → 25개를 넘은 회차가 있어 예비 접수를 권합니다.':'')+' 2/14 정기접수는 2/1까지.']);
   }
-  if(n===26)out.push(['','이번 주 목·금은 복습만 합니다. 새 문제는 풀지 않아요.']);
-  if(n>=29)out.push(['good','새 문제는 풀지 않습니다. 실수 줄이기와 컨디션만 챙기세요.']);
-  // previous study day leftovers
+  if(k==='2027-01-28')out.push(['good','새 문제는 풀지 않습니다. 실수 줄이기와 컨디션만 챙기세요.']);
   const i=DAYS.indexOf(k);
   if(i>0&&k===defaultKey()){
-    const [c,t]=doneCount(DAYS[i-1]);
-    if(c<t&&dow(k)!==1)out.push(['warn','지난 공부일에 못 끝낸 것 '+(t-c)+'개는 토요일 따라잡기에 모아 둡니다. 오늘 분량만 하세요.']);
+    const prev=DAYS[i-1];const [c,t]=doneCount(prev);
+    const w=weekIdx(k)+1;
+    if(c<t&&weekIdx(prev)===weekIdx(k)&&satOf(w))out.push(['warn','지난 공부일에 못 끝낸 것 '+(t-c)+'개는 토요일 따라잡기에 모아 둡니다. 오늘 분량만 하세요.']);
   }
   return out;
 }
 
+function prevStudy(s){for(let i=DAYS.length-1;i>=0;i--)if(DAYS[i]<s)return DAYS[i];return null}
+function nextStudy(s){for(const d of DAYS)if(d>s)return d;return null}
+
 function renderSat(){
-  const s=viewKey.slice(4),fri=fmt(parse(s)-864e5),w=weekOf(dayNo(fri)),L=leftovers(w);
-  let h='<div class="dayhead"><button class="nav" id="prev" aria-label="금요일로">‹</button><div class="t"><h1>'+mdLabel(s)+'</h1><div class="chips"><span class="chip">'+w+'주차 따라잡기</span><span class="chip review">선택</span>'+(s===TODAY?'<span class="chip">오늘</span>':'')+'</div></div><button class="nav" id="next" aria-label="다음 주 월요일">›</button></div>';
+  const s=viewKey.slice(4),w=satWeek(s),L=w?leftovers(w):[];
+  const pv=prevStudy(s),nx=nextStudy(s);
+  let h='<div class="dayhead"><button class="nav" id="prev" aria-label="이전 공부일">‹</button><div class="t"><h1>'+mdLabel(s)+'</h1><div class="chips"><span class="chip">'+w+'주차 따라잡기</span><span class="chip review">선택</span>'+(s===TODAY?'<span class="chip">오늘</span>':'')+'</div></div><button class="nav" id="next" aria-label="다음 공부일" '+(nx?'':'disabled')+'>›</button></div>';
   if(!L.length)h+='<div class="note good">이번 주 할 일을 다 끝냈어요. 오늘은 쉬세요.</div>';
   else{
-    h+='<div class="note">이번 주 못 한 것 '+L.length+'개. 중요한 순서로 정렬했어요. 위에서부터 3시간 안에 할 만큼만 하고, 남은 건 넘어갑니다. 일요일은 쉬어요.</div><div class="items" style="margin-top:10px">';
+    h+='<div class="note">이번 주 못 한 것 '+L.length+'개. 중요한 순서로 정렬했어요. 위에서부터 할 수 있는 만큼만 하고, 남은 건 넘어갑니다.</div><div class="items" style="margin-top:10px">';
     for(const {d,x} of L){
       const on=!!(store[d]&&store[d].done&&store[d].done[x.id]);
       h+='<button class="item" data-k="'+d+'" data-id="'+x.id+'" aria-pressed="'+on+'"><span class="bubble">'+CHECK+'</span><span class="it"><b>'+x.text+'</b><span class="s">'+DOW[dow(d)]+' '+mdShort(d)+(x.sub?' · '+x.sub:'')+'</span></span></button>';
@@ -360,24 +440,28 @@ function renderSat(){
     h+='</div>';
   }
   view.innerHTML=h;
-  $('#prev').onclick=()=>{viewKey=fri;render()};
-  $('#next').onclick=()=>{viewKey=DAYS[w*5];render()};
+  $('#prev').onclick=()=>{if(pv){viewKey=pv;render()}};
+  $('#next').onclick=()=>{if(nx){viewKey=nx;render()}};
 }
 
 function renderToday(){
   if(viewKey.startsWith('sat:'))return renderSat();
-  const k=viewKey;const p=k==='prep'?PREP:plan(dayNo(k));
+  const k=viewKey;const p=plan(dayNo(k));
   const n=dayNo(k);const r=rec(k);const [c,t]=doneCount(k);
   const si=SEQ.indexOf(k);
-  let h='<div class="dayhead"><button class="nav" id="prev" aria-label="이전 날" '+(si<=0?'disabled':'')+'>‹</button><div class="t"><h1>'+(k==='prep'?'시작 전 준비':mdLabel(k))+'</h1><div class="chips">';
+  let h='<div class="dayhead"><button class="nav" id="prev" aria-label="이전 날" '+(si<=0?'disabled':'')+'>‹</button><div class="t"><h1>'+mdLabel(k)+'</h1><div class="chips">';
   if(n)h+='<span class="chip">'+weekOf(n)+'주차 '+n+'일차</span>';
   h+='<span class="chip '+p.type+'">'+p.chip+'</span>';
   if(k===TODAY)h+='<span class="chip">오늘</span>';
   h+='</div></div><button class="nav" id="next" aria-label="다음 날" '+(si>=SEQ.length-1?'disabled':'')+'>›</button></div>';
   h+='<div class="prog"><span class="num">'+c+'/'+t+'</span><span class="meter"><i style="width:'+(t?Math.round(c/t*100):0)+'%"></i></span><span>'+p.head+'</span></div>';
   for(const [cls,txt] of notesFor(k))h+='<div class="note '+cls+'">'+txt+'</div>';
+  const rows=p.blocks.map(b=>({time:b.time,b})).concat(fixedFor(k).map(f=>({time:f[0],f:f[1]})));
+  rows.sort((a,b)=>(a.time||'00:00').localeCompare(b.time||'00:00'));
   h+='<div>';
-  for(const b of p.blocks){
+  for(const row of rows){
+    if(row.f){h+='<section class="block fixed"><div class="time">'+row.time+'</div><div class="ft">'+row.f+'</div></section>';continue}
+    const b=row.b;
     h+='<section class="block"><div class="time">'+b.time+'</div><div><div class="bt">'+b.title+'</div><div class="items">';
     for(const x of b.items){
       const on=!!r.done[x.id];
@@ -399,67 +483,73 @@ function renderToday(){
 }
 
 function renderWeek(){
-  let w;const n0=dayNo(viewKey);
-  if(n0)w=weekOf(n0);else if(viewKey==='prep')w=1;else if(viewKey.startsWith('sat:'))w=weekOf(dayNo(fmt(parse(viewKey.slice(4))-864e5)));else w=6;
-  const W=WEEKS[w-1];
-  let h='<div class="dayhead"><button class="nav" id="wprev" aria-label="이전 주" '+(w<=1?'disabled':'')+'>‹</button><div class="t"><h1>'+w+'주차 · '+mdShort(DAYS[(w-1)*5])+'–'+mdShort(DAYS[(w-1)*5+4])+'</h1></div><button class="nav" id="wnext" aria-label="다음 주" '+(w>=6?'disabled':'')+'>›</button></div>';
-  let tc=0,tt=0;for(let i=0;i<5;i++){const [c,t]=doneCount(DAYS[(w-1)*5+i]);tc+=c;tt+=t}
+  let w;
+  if(viewKey.startsWith('sat:'))w=satWeek(viewKey.slice(4));else w=weekIdx(viewKey)+1;
+  const W=WEEKS[w-1],dates=weekDates(w);
+  let h='<div class="dayhead"><button class="nav" id="wprev" aria-label="이전 주" '+(w<=1?'disabled':'')+'>‹</button><div class="t"><h1>'+w+'주차 · '+mdShort(dates[0])+'–'+mdShort(dates[4])+'</h1></div><button class="nav" id="wnext" aria-label="다음 주" '+(w>=WEEKS.length?'disabled':'')+'>›</button></div>';
+  let tc=0,tt=0;for(const d of dates){if(!dayNo(d))continue;const [c,t]=doneCount(d);tc+=c;tt+=t}
   h+='<dl class="kv"><dt>목표</dt><dd>'+W.goal+'</dd><dt>통과 기준</dt><dd>'+W.crit+'</dd><dt>진행</dt><dd class="num">'+tc+'/'+tt+' ('+(tt?Math.round(tc/tt*100):0)+'%)</dd></dl>';
   h+='<div class="wrows">';
-  for(let i=0;i<5;i++){
-    const d=DAYS[(w-1)*5+i],n=(w-1)*5+i+1,p=plan(n),[c,t]=doneCount(d);
+  const vs=[];
+  for(const d of dates){
+    const n=dayNo(d);
+    if(!n){
+      h+='<div class="wrow off"><span class="d">'+DOW[dow(d)]+' '+mdShort(d)+'</span><span class="h"><b>공부 없음</b><span class="small muted">'+(OFF[d]||'')+'</span></span><span class="p"></span></div>';
+      continue;
+    }
+    const p=plan(n),[c,t]=doneCount(d);if(n>1)vs.push(n-1);
     const m=p.type==='mock'?mockResult(d):null;
-    h+='<button class="wrow'+(d===TODAY?' today':'')+'" data-go="'+d+'"><span class="d">'+DOW[dow(d)]+' '+mdShort(d)+'<br>'+n+'일차</span><span class="h"><span class="chip '+p.type+'">'+p.chip+'</span> <b>'+p.head+'</b>'+(m&&m.wrong!==null?'<span class="small '+(m.wrong<=25?'ok':'bad')+'">LC '+m.lc+' · RC '+m.rc+' · 오답 '+m.wrong+'</span>':'<span class="small muted">'+blockSummary(p)+'</span>')+'</span><span class="p num'+(c===t&&t?' full':'')+'">'+c+'/'+t+'</span></button>';
+    h+='<button class="wrow'+(d===TODAY?' today':'')+'" data-go="'+d+'"><span class="d">'+DOW[dow(d)]+' '+mdShort(d)+'<br>'+n+'일차</span><span class="h"><span class="chip '+p.type+'">'+p.chip+'</span> <b>'+p.head+'</b>'+(m&&m.wrong!==null?'<span class="small '+(m.wrong<=25?'ok':'bad')+'">LC '+m.lc+' · RC '+m.rc+' · 오답 '+m.wrong+'</span>':'<span class="small muted">'+blockSummary(p,d)+'</span>')+'</span><span class="p num'+(c===t&&t?' full':'')+'">'+c+'/'+t+'</span></button>';
   }
-  if(w<=5){
-    const s=satOf(w),L=leftovers(w);
-    h+='<button class="wrow'+(s===TODAY?' today':'')+'" data-go="sat:'+s+'"><span class="d">토 '+mdShort(s)+'<br>선택</span><span class="h"><span class="chip review">따라잡기</span> <b>이번 주 못 한 것</b><span class="small muted">중요한 순서로 3시간 안에</span></span><span class="p num'+(L.length?'':' full')+'">'+(L.length?L.length+'개':'없음')+'</span></button>';
+  if(W.sat){
+    const s=W.sat,L=leftovers(w);
+    h+='<button class="wrow'+(s===TODAY?' today':'')+'" data-go="sat:'+s+'"><span class="d">토 '+mdShort(s)+'<br>선택</span><span class="h"><span class="chip review">따라잡기</span> <b>이번 주 못 한 것</b><span class="small muted">중요한 순서로, 할 수 있는 만큼</span></span><span class="p num'+(L.length?'':' full')+'">'+(L.length?L.length+'개':'없음')+'</span></button>';
   }
   h+='</div>';
-  // vocab line for the week
-  const a=(w-1)*5+1,b=a+4;
-  h+='<div class="note" style="margin-top:10px">이번 주 단어: VOCA Day '+a+'–'+b+'. 금요일엔 이번 주 오답 노트를 한 번 훑습니다.</div>';
+  if(vs.length)h+='<div class="note" style="margin-top:10px">이번 주 단어: Day '+vs[0]+'–'+vs[vs.length-1]+(dates.some(d=>d>=WORK_FROM&&d<=WORK_TO)?'. 근무일엔 1회독만 해도 충분해요.':'.')+'</div>';
   view.innerHTML=h;
-  $('#wprev').onclick=()=>{viewKey=DAYS[(w-2)*5];render()};
-  $('#wnext').onclick=()=>{viewKey=DAYS[w*5];render()};
+  $('#wprev').onclick=()=>{if(w>1){const ds=weekDates(w-1).filter(dayNo);viewKey=ds[0]||WEEKS[w-2].mon;render()}};
+  $('#wnext').onclick=()=>{if(w<WEEKS.length){const ds=weekDates(w+1).filter(dayNo);viewKey=ds[0]||WEEKS[w].mon;render()}};
 }
-function blockSummary(p){
+function blockSummary(p,d){
   if(p.type==='mock')return '실전 2시간 → 오답 분석 → 단어';
   if(p.type==='review')return '오답 노트·단어 누적 테스트';
+  if(p.type==='lite')return '단어 20분 + 문제 30분';
+  if(p.type==='prep')return '시험 접수 · 교재 확인';
+  if(d==='2026-12-17'||d==='2026-12-18')return '오전 3시간';
   return '단어 → LC → RC → 복습';
 }
 
 function renderOverview(){
-  const nT=dayNo(TODAY);
   let doneDays=0;for(const d of DAYS){const [c,t]=doneCount(d);if(t&&c===t)doneDays++}
-  let h='<div class="sec"><h2>6주 진행</h2><div class="small muted">다 끝낸 날 <span class="num">'+doneDays+'</span>/30 · 칸 색이 진할수록 많이 체크한 날. 칸을 누르면 그날로 갑니다.</div>';
+  let h='<div class="sec"><h2>1/31 시험까지</h2><div class="small muted">다 끝낸 날 <span class="num">'+doneDays+'</span>/'+DAYS.length+' · 칸 색이 진할수록 많이 체크한 날. 칸을 누르면 그날로 갑니다.</div>';
   h+='<div class="grid"><span></span>'+['월','화','수','목','금'].map(x=>'<span class="hd">'+x+'</span>').join('');
-  for(let w=0;w<6;w++){
-    h+='<span class="wk">'+(w+1)+'</span>';
-    for(let i=0;i<5;i++){
-      const d=DAYS[w*5+i],n=w*5+i+1,[c,t]=doneCount(d),pct=t?c/t:0;
+  for(let w=1;w<=WEEKS.length;w++){
+    h+='<span class="wk">'+w+'</span>';
+    for(const d of weekDates(w)){
+      const n=dayNo(d);
+      if(!n){h+='<span class="cell off'+(d===TODAY?' now':'')+'">'+mdShort(d)+'<span class="m">'+(OFF[d]||'')+'</span></span>';continue}
+      const [c,t]=doneCount(d),pct=t?c/t:0,lite=SCHED[n-1][1]==='lite';
       const bg=pct>0?'background:color-mix(in srgb,var(--accent) '+Math.round(15+pct*70)+'%,var(--surface))':'background:var(--surface)';
       const fg=pct>0.6?'color:var(--on-accent)':'';
-      h+='<button class="cell'+(d===TODAY?' now':'')+'" style="'+bg+';'+fg+'" data-go="'+d+'" aria-label="'+mdLabel(d)+' '+c+'/'+t+'">'+mdShort(d)+(MOCK[n]?'<span class="m" style="'+fg+'">실전</span>':'')+'</button>';
+      h+='<button class="cell'+(d===TODAY?' now':'')+'" style="'+bg+';'+fg+'" data-go="'+d+'" aria-label="'+mdLabel(d)+' '+c+'/'+t+'">'+mdShort(d)+(MOCK[n]?'<span class="m" style="'+fg+'">실전</span>':(lite?'<span class="m lite" style="'+fg+'">1시간</span>':''))+'</button>';
     }
   }
-  h+='</div><div class="legend"><span>‘실전’ = 모의고사 날</span><span>테두리 = 오늘</span></div></div>';
+  h+='</div><div class="legend"><span>‘실전’ = 모의고사 날</span><span>‘1시간’ = 근무 기간</span><span>테두리 = 오늘</span></div></div>';
 
-  // mock log
   const rows=[];for(const n of Object.keys(MOCK).map(Number)){const d=DAYS[n-1];const m=mockResult(d);if(m)rows.push([d,MOCK[n],m])}
   h+='<div class="sec"><h2>모의고사 기록</h2><div class="small muted">처음 보는 문제의 결과만. 오답 25개 이하가 900점권 신호입니다(대략적인 기준).</div><div class="tbl"><table><thead><tr><th>날짜</th><th>자료</th><th class="n">LC</th><th class="n">RC</th><th class="n">오답</th><th class="n">RC 완주</th></tr></thead><tbody>';
   for(const [d,l,m] of rows.reverse())h+='<tr><td class="num">'+mdShort(d)+'</td><td>'+l+'</td><td class="n">'+(m.lc??'–')+'</td><td class="n">'+(m.rc??'–')+'</td><td class="n '+(m.wrong===null?'':(m.wrong<=25?'ok':'bad'))+'">'+(m.wrong??'–')+'</td><td class="n">'+(m.last===null?'–':(m.last>=200?'완주':(200-m.last)+'개 남김'))+'</td></tr>';
   h+='<tr><td class="num">10/30</td><td>진단 (비공식)</td><td class="n">86</td><td class="n">P5 88%</td><td class="n">–</td><td class="n">미측정</td></tr>';
   h+='</tbody></table></div></div>';
 
-  // cheat sheet
   h+='<div class="sec"><h2>기억할 규칙</h2><div class="cheat">';
   h+='<div class="card"><h3>RC 75분 배분</h3><ul><li>Part 5: 30문항 10분</li><li>Part 6: 16문항 8분</li><li>Part 7: 54문항 55분</li><li>여유 2분</li></ul></div>';
   h+='<div class="card"><h3>LC 오답 원인 → 처방</h3><ol><li>소리 → 받아쓰기·쉐도잉</li><li>단어 → 오답 어휘 목록</li><li>기억 → 질문 미리 읽기</li><li>함정 → 패턴 정리</li></ol></div>';
   h+='<div class="card"><h3>목표 정답 수</h3><ul><li>LC: P1 6 · P2 23 · P3 36 · P4 28</li><li>RC: P5 27 · P6 14 · P7 48</li><li>합계 오답 18개 안팎</li></ul></div>';
   h+='<div class="card"><h3>내 약점 (10/30 진단)</h3><ul><li>어휘·단어 조합 (확인됨)</li><li>답 옮겨 적기 실수 2/40</li><li>Part 7 속도 (미측정)</li></ul></div>';
   h+='</div></div>';
-  h+='<div class="sec small muted">시험 12월 13일(일) 9:20 입실 · 성적 발표 12월 22일 · 예비 회차 12월 27일</div>';
+  h+='<div class="sec small muted">시험 1월 31일(일) · 정기접수 1/18 오전 10시까지 · 성적 발표 2월 9일 · 예비 회차 2월 14일 (정기접수 2/1까지)</div>';
   view.innerHTML=h;
 }
 

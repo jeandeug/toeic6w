@@ -1,6 +1,6 @@
 # toeic6w
 
-A personal 6-week TOEIC study app (Galaxy phone). Plan: 2026-11-02 to 2026-12-11, exam 2026-12-13.
+A personal 6-week TOEIC study app (Galaxy phone). Plan: 2026-12-16 to 2027-01-29 around fixed commitments (work 12/29–1/8 = 1h days), exam 2027-01-31.
 
 ## How updates reach the phone
 - The installed app loads `index.html` and `plan.json` from this repo's `main` branch
