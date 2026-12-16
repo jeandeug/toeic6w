@@ -23,7 +23,7 @@ const fs = require('fs');
   const plan = JSON.parse(await p.evaluate(() => window.__plan));
   await b.close();
   if (errs.length) { console.error('page errors:', errs); process.exit(1); }
-  if (!plan.days || plan.days.length !== 30) { console.error('bad plan'); process.exit(1); }
+  if (!plan.days || plan.days.length < 30) { console.error('bad plan'); process.exit(1); }
   fs.writeFileSync(dst, JSON.stringify(plan));
   console.log('plan.json', plan.days.length, 'days');
 })();

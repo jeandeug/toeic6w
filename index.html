@@ -132,6 +132,13 @@ th.n{text-align:right}
 .wrow.off{opacity:.5;cursor:default}
 .cell.off{background:transparent;border-style:dashed;color:var(--muted)}
 .cell .m.lite{color:var(--warn)}
+.chip.speak{background:var(--good-soft);color:var(--good)}
+.cell .m.sp{color:var(--good)}
+.prompts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.prompts .ph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.prompts h3{margin:0}
+.prompts pre{margin:0;white-space:pre-wrap;font:12px/1.45 var(--mono);color:var(--ink);max-height:160px;overflow:auto}
+.copy{font-size:12px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:3px 10px;flex:none}
 .st{display:flex;align-items:center;gap:6px;font-size:var(--fs-s);color:var(--muted);text-align:left;width:100%}
 .st .meter{max-width:120px}.st.over{color:var(--warn)}.st.over .meter i{background:var(--warn)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -157,7 +164,7 @@ th.n{text-align:right}
 <script>
 (function(){
 "use strict";
-const START='2026-12-16', EXAM='2027-01-31';
+const START='2026-12-16', EXAM='2027-01-31', FLIGHT='2027-02-15';
 const DOW=['일','월','화','수','목','금','토'];
 
 /* ---------- dates (Seoul) ---------- */
@@ -203,7 +210,9 @@ const SCHED=[
   ['2027-01-26','train',6,'B'],
   ['2027-01-27','mock','Vol.5 Test 8'],
   ['2027-01-28','review',1],
-  ['2027-01-29','review',2]
+  ['2027-01-29','review',2],
+  ['2027-02-01','speak',1],['2027-02-02','speak',2],['2027-02-03','speak',3],['2027-02-04','speak',4],['2027-02-05','speak',5],
+  ['2027-02-08','speak',6],['2027-02-09','speak',7],['2027-02-10','speak',8],['2027-02-11','speak',9],['2027-02-12','speak',10]
 ];
 const DAYS=SCHED.map(r=>r[0]);
 const LAST=DAYS[DAYS.length-1];
@@ -218,7 +227,9 @@ const WEEKS=[
   {mon:'2027-01-04',goal:'근무 기간: 하루 1시간 유지',crit:'단어 Day 15까지',sat:'2027-01-09'},
   {mon:'2027-01-11',goal:'실전 복귀 + 약점 집중',crit:'Part 5 30문항을 10분 안에, 90% 이상',sat:'2027-01-16'},
   {mon:'2027-01-18',goal:'실전 반복',crit:'RC 75분 안에 완주 · 오답 25개 이하',sat:'2027-01-23'},
-  {mon:'2027-01-25',goal:'마무리',crit:'목·금은 복습만 · 1/30 휴식 · 1/31 시험',sat:null}
+  {mon:'2027-01-25',goal:'마무리',crit:'목·금은 복습만 · 1/30 휴식 · 1/31 시험',sat:null},
+  {mon:'2027-02-01',goal:'말하기 집중: 내 이야기 만들기',crit:'매일 통화 20분 + 1분 말하기 녹음 1개',sat:null},
+  {mon:'2027-02-08',goal:'출국 리허설',crit:'여행 상황 롤플레이 5개 · 2/15 출국',sat:null}
 ];
 function weekIdx(s){for(let i=WEEKS.length-1;i>=0;i--)if(s>=WEEKS[i].mon)return i;return 0}
 const weekOf=n=>weekIdx(DAYS[n-1])+1;
@@ -251,12 +262,24 @@ function cumulative(v){
 }
 const PREP={type:'prep',chip:'준비',head:'오늘 밤 20분 · 다시 시작 준비',blocks:[
   {time:'21:30',title:'접수',items:[it('b0','1/31(일) 토익 접수','정기접수 1/18 오전 10시까지 · 지금 하면 가장 저렴')]},
-  {time:'21:40',title:'교재',items:[it('b1','ETS 기출 Vol.5·Vol.4 LC·RC 있는지 확인','없으면 오늘 주문 · 12/23 첫 실전 전까지'),it('a3','모의고사 답안지 출력 + 스톱워치 준비','')]}
+  {time:'21:40',title:'교재',items:[it('b1','ETS 기출 Vol.5·Vol.4 LC·RC 있는지 확인','없으면 오늘 주문 · 12/23 첫 실전 전까지'),it('a3','모의고사 답안지 출력 + 스톱워치 준비','')]},
+  {time:'21:50',title:'말하기',items:[it('s0','AI 비서에 기본 프롬프트 넣고 통화 시간 정하기','‘한눈에’ 탭 맨 아래에서 복사')]}
 ]};
 function plan(n){
+  const p=planBase(n);const r=SCHED[n-1];
+  if(!p||!r||r[1]==='prep'||r[1]==='speak')return p;
+  const sb=speakBlock(r[0],r[1]);
+  return sb?Object.assign({},p,{blocks:p.blocks.concat([sb])}):p;
+}
+function planBase(n){
   const r=SCHED[n-1];if(!r)return null;
   const d=r[0],kind=r[1],v=n-1,mon=dow(d)===1;
   if(kind==='prep')return PREP;
+  if(kind==='speak'){const t=SPEAK_DAYS[r[2]-1];return {type:'speak',chip:'말하기',head:t.head,blocks:[
+    {time:'10:00',title:'책 40분',items:[it('s1',t.book,t.bookSub)]},
+    {time:'11:00',title:'AI 통화 20분',items:[it('s2','AI 통화 · '+t.mode,t.modeSub)]},
+    {time:'21:00',title:'1분 말하기',items:[it('s3','내 이야기 1분 녹음: '+t.story,'녹음해서 한 번 듣고, 막힌 표현만 메모')]}
+  ]}}
   if(kind==='halfRC')return {type:'train',chip:'오전 3시간',head:'Vol.4 T'+r[2]+' · RC P5–6, P7 단일',blocks:[
     {time:'09:00',title:'단어',items:vocabMorning(v)},
     {time:'09:45',title:'RC',items:[it('c1','Vol.4 Test '+r[2]+' Part 5·6 (101–146번)','목표 18분. 풀자마자 답 표시'),it('c2','Part 7 단일 지문 (147–175번)','목표 30분. 지문마다 끝난 시각 메모')]},
@@ -319,9 +342,37 @@ function plan(n){
   ]};
   return null;
 }
+/* ---------- speaking (fluency by 2/15) ---------- */
+const BOOK=[
+  ['2026-12-17','2026-12-28','낭독 (Q1–2)','끊어 읽기·강세 표시하고 녹음 1회'],
+  ['2027-01-11','2027-01-15','사진 묘사 (Q3–4)','장소 → 중심 사람 → 주변 순서로'],
+  ['2027-01-18','2027-01-22','질문에 답하기 (Q5–7)','답 + 이유 + 내 경험 한 줄'],
+  ['2027-01-25','2027-01-27','의견 말하기 (Q11)','의견 → 이유 2개 → 예시, 60초']
+];
+const SPEAK_DAYS=[
+  {head:'말하기 · 의견 말하기 다지기',book:'제이크쌤 책: 의견 말하기 문제 2개 녹음','bookSub':'만능 문장 표시해 두기',mode:'모드 A',modeSub:'일상 대화 + 의견 질문',story:'자기소개 (이름·하는 일·사는 곳)'},
+  {head:'말하기 · 질문 답하기 다지기',book:'제이크쌤 책: 질문 답하기 3문제 녹음',bookSub:'이유와 경험을 꼭 붙이기',mode:'모드 A',modeSub:'일상 대화 + 의견 질문',story:'내 일 설명 (하는 일, 좋아하는 점)'},
+  {head:'말하기 · 묘사 다지기',book:'제이크쌤 책: 사진 묘사 2문제 녹음',bookSub:'45초 안에 빈틈없이',mode:'모드 B',modeSub:'지금 보이는 것 묘사하기',story:'사는 동네 소개'},
+  {head:'말하기 · 만능 문장 정리',book:'책에서 표시한 만능 문장 소리 내어 3번',bookSub:'외우지 말고 입에 붙이기',mode:'모드 A',modeSub:'일상 대화 + 의견 질문',story:'취미와 요즘 하는 일'},
+  {head:'말하기 · 1주차 마무리',book:'이번 주 녹음 다시 듣고 한 개 다시 녹음',bookSub:'처음 녹음과 비교',mode:'모드 B',modeSub:'의견 말하기 3문제',story:'외국에서 지냈던 경험'},
+  {head:'출국 리허설 · 공항',book:'책: 의견 말하기 1문제 녹음 (감 유지)',bookSub:'',mode:'모드 C',modeSub:'공항 체크인 · 입국 심사',story:'이번 여행 목적과 일정'},
+  {head:'출국 리허설 · 처음 만나는 사람',book:'책: 질문 답하기 2문제 녹음',bookSub:'',mode:'모드 C',modeSub:'현지에서 처음 만난 사람과 대화',story:'같이 가는 사람들과 내 역할'},
+  {head:'출국 리허설 · 길·숙소',book:'만능 문장 소리 내어 3번',bookSub:'',mode:'모드 C',modeSub:'길 묻기 · 숙소 문제 해결',story:'한국 소개 (음식·장소 하나)'},
+  {head:'출국 리허설 · 식사 자리',book:'이번 주 녹음 다시 듣기',bookSub:'',mode:'모드 C',modeSub:'식사 자리 스몰토크',story:'가장 기억에 남는 여행'},
+  {head:'출국 리허설 · 마지막 점검',book:'자기소개 녹음 최종본',bookSub:'1분 안에, 막힘 없이',mode:'모드 C',modeSub:'처음 만나는 사람과 10분 자유 대화',story:'여행에서 기대하는 것'}
+];
+function speakBlock(d,kind){
+  const b=BOOK.find(x=>d>=x[0]&&d<=x[1]);
+  const items=[];
+  if(b&&(kind==='train'||kind==='mock'||kind==='halfRC'||kind==='halfLC'))items.push(it('s1','제이크쌤 책: '+b[2]+' 한 단원 (20분)',b[3]));
+  const lite=kind==='lite',light=kind==='review';
+  items.push(it('s2','AI 통화 15분 · '+(b&&!lite?'모드 B':'모드 A'),b&&!lite?'오늘 책에서 본 유형으로 3문제':'일상 대화 + 의견 질문 하나'));
+  const time=lite?'18:30':(kind==='halfRC'||kind==='halfLC'?'21:00':(dow(d)===1?'17:45':'17:30'));
+  return {time,title:lite?'말하기 (퇴근길)':(light?'말하기 (가볍게)':'말하기'),items};
+}
 function itemsOf(p){const a=[];if(!p)return a;for(const b of p.blocks)for(const x of b.items)a.push(x);return a}
 /* Saturday catch-up: the week's unticked items, most important first */
-const PRI=['b0','m1','v2','r2','m2','m4','m6','c3','l2','c1','c2','l1','l0','l3','m5','m3','r1','r4','r3','v1','e1','b1','a3','p1','p2','p3'];
+const PRI=['b0','s0','m1','v2','r2','m2','m4','m6','c3','l2','c1','c2','l1','l0','l3','m5','m3','r1','r4','r3','v1','e1','b1','a3','p1','p2','p3'];
 function leftovers(w){
   const out=[];
   for(const d of weekDates(w)){const n=dayNo(d);if(!n)continue;const done=(store[d]&&store[d].done)||{};for(const x of itemsOf(plan(n)))if(!done[x.id])out.push({d,x})}
@@ -334,7 +385,7 @@ function leftovers(w){
 const LSK='toeic6w.v1';
 let store={};
 const NATIVE=typeof window.Android!=='undefined';
-const EXTRA={"banner": "1/31 시험 접수: 정기접수 1/18 오전 10시까지", "limitMin": 240},PAGE_STAMP="12/16 21:25";
+const EXTRA={"banner": "1/31 시험 접수: 정기접수 1/18 오전 10시까지", "limitMin": 240},PAGE_STAMP="12/16 21:56";
 const loadStore=()=>{try{return JSON.parse(NATIVE?(Android.load()||'{}'):(localStorage.getItem(LSK)||'{}'))||{}}catch(e){return {}}};
 store=loadStore();
 const persistLocal=()=>{try{if(NATIVE)Android.save(JSON.stringify(store));else localStorage.setItem(LSK,JSON.stringify(store))}catch(e){}};
@@ -381,7 +432,8 @@ const CHECK='<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2L8 3
 
 function header(){
   const ex=Math.round((parse(EXAM)-parse(TODAY))/864e5);
-  $('#dday').textContent=ex>0?'D-'+ex:(ex===0?'D-DAY':'시험 끝');
+  const fl=Math.round((parse(FLIGHT)-parse(TODAY))/864e5);
+  $('#dday').textContent=ex>0?'D-'+ex:(ex===0?'시험 D-DAY':(fl>0?'출국 D-'+fl:'출국'));
   const n=dayNo(TODAY);
   $('#todaylabel').textContent=mdLabel(TODAY)+(n?' · '+weekOf(n)+'주차 '+n+'일차':(TODAY<START?' · 시작 전':(TODAY>LAST?' · 학습 기간 끝':(dow(TODAY)===6&&satWeek(TODAY)?' · 주간 따라잡기':' · 공부 없는 날'))));
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
@@ -411,9 +463,10 @@ function notesFor(k){
   if(k==='2027-01-22'){
     const w=['2027-01-18','2027-01-20','2027-01-22'].map(mockResult).filter(r=>r&&r.wrong!==null).map(r=>r.wrong);
     const over=w.some(x=>x>25);
-    out.push([over?'warn':'','2/14 예비 시험을 걸어 둘지 정할 때입니다. 이번 주 오답: '+(w.length?w.join(', ')+'개':'아직 입력 없음')+(over?' → 25개를 넘은 회차가 있어 예비 접수를 권합니다.':'')+' 2/14 정기접수는 2/1까지.']);
+    out.push([over?'warn':'','이번 주 실전 오답: '+(w.length?w.join(', ')+'개':'아직 입력 없음')+(over?' → 25개를 넘은 회차가 있어요. 남은 1주는 Part 5 어휘와 Part 7 시간에 집중합니다.':' → 이대로 1/31까지.')+' 재응시가 필요하면 출국 뒤 일정으로 잡습니다.']);
   }
   if(k==='2027-01-28')out.push(['good','새 문제는 풀지 않습니다. 실수 줄이기와 컨디션만 챙기세요.']);
+  if(k==='2027-02-01')out.push(['','토익 끝. 이제 2/15 출국까지 말하기만 하루 1시간 남짓 합니다.']);
   const i=DAYS.indexOf(k);
   if(i>0&&k===defaultKey()){
     const prev=DAYS[i-1];const [c,t]=doneCount(prev);
@@ -516,13 +569,40 @@ function blockSummary(p,d){
   if(p.type==='review')return '오답 노트·단어 누적 테스트';
   if(p.type==='lite')return '단어 20분 + 문제 30분';
   if(p.type==='prep')return '시험 접수 · 교재 확인';
+  if(p.type==='speak')return '책 40분 + AI 통화 20분 + 1분 녹음';
   if(d==='2026-12-17'||d==='2026-12-18')return '오전 3시간';
   return '단어 → LC → RC → 복습';
 }
 
+const PROMPTS=[
+  ['기본 프롬프트 (AI 비서에 한 번만 넣기)',`You are my English speaking coach on phone calls. I'm Korean, around B1–B2. My goal is to speak English fluently and confidently by February 15, when I travel abroad.
+
+How to talk with me:
+- Speak only English, natural and slightly slow.
+- Keep your turns short (1–3 sentences). I should talk at least 70% of the time.
+- Ask open questions and follow-ups ("Why?", "What happened next?", "Give me an example."). Push me to answer in 3–5 sentences.
+- If I'm silent for more than 5 seconds, give me a starter phrase, not the whole answer.
+- If I use a Korean word, tell me the English word and let me say the whole sentence again.
+- Don't stop me for mistakes. Repeat my sentence back correctly and naturally, then continue.
+- Only if I say "Korean please", explain briefly in Korean.
+
+When I say "that's it", or after about 15 minutes, give feedback in under 2 minutes:
+1. My 3 most important mistakes: what I said → a better version.
+2. 3 useful phrases I could have used today.
+3. One pronunciation or rhythm tip.
+Then ask me to say the 3 corrected sentences out loud once.`],
+  ['모드 A · 일상 대화',`Mode A. Ask about my day for a few minutes. Then ask one everyday question like TOEIC Speaking questions 5–7 (shopping, weekends, technology, travel). Then one opinion question: I answer with my opinion, two reasons and an example in about 60 seconds.`],
+  ['모드 B · 오늘 공부한 유형',`Mode B. Today I practiced [read-aloud / describing / answering questions / giving opinions]. Give me 3 tasks of that type, one at a time. For describing, ask me to describe what I can see around me right now in 45 seconds. Tell me after each answer if I was too short.`],
+  ['모드 C · 여행 롤플레이',`Mode C. Role-play a travel situation: [airport check-in / immigration / meeting someone for the first time / asking for directions / a problem at the hotel / small talk at dinner]. You play the other person. Make it realistic and add one unexpected question. After about 5 minutes, start a new situation.`]
+];
+function promptsHTML(){
+  let h='<div class="sec"><h2>AI 통화 프롬프트</h2><div class="small muted">기본 프롬프트는 AI 비서 설정에 한 번 넣고, 통화를 시작할 때 모드 문장만 말하거나 붙여 넣으세요.</div><div class="prompts">';
+  PROMPTS.forEach((p,i)=>{h+='<div class="card"><div class="ph"><h3>'+p[0]+'</h3><button class="copy" data-copy="'+i+'">복사</button></div><pre>'+p[1].replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre></div>'});
+  return h+'</div></div>';
+}
 function renderOverview(){
   let doneDays=0;for(const d of DAYS){const [c,t]=doneCount(d);if(t&&c===t)doneDays++}
-  let h='<div class="sec"><h2>1/31 시험까지</h2><div class="small muted">다 끝낸 날 <span class="num">'+doneDays+'</span>/'+DAYS.length+' · 칸 색이 진할수록 많이 체크한 날. 칸을 누르면 그날로 갑니다.</div>';
+  let h='<div class="sec"><h2>1/31 시험 · 2/15 출국까지</h2><div class="small muted">다 끝낸 날 <span class="num">'+doneDays+'</span>/'+DAYS.length+' · 칸 색이 진할수록 많이 체크한 날. 칸을 누르면 그날로 갑니다.</div>';
   h+='<div class="grid"><span></span>'+['월','화','수','목','금'].map(x=>'<span class="hd">'+x+'</span>').join('');
   for(let w=1;w<=WEEKS.length;w++){
     h+='<span class="wk">'+w+'</span>';
@@ -532,10 +612,10 @@ function renderOverview(){
       const [c,t]=doneCount(d),pct=t?c/t:0,lite=SCHED[n-1][1]==='lite';
       const bg=pct>0?'background:color-mix(in srgb,var(--accent) '+Math.round(15+pct*70)+'%,var(--surface))':'background:var(--surface)';
       const fg=pct>0.6?'color:var(--on-accent)':'';
-      h+='<button class="cell'+(d===TODAY?' now':'')+'" style="'+bg+';'+fg+'" data-go="'+d+'" aria-label="'+mdLabel(d)+' '+c+'/'+t+'">'+mdShort(d)+(MOCK[n]?'<span class="m" style="'+fg+'">실전</span>':(lite?'<span class="m lite" style="'+fg+'">1시간</span>':''))+'</button>';
+      h+='<button class="cell'+(d===TODAY?' now':'')+'" style="'+bg+';'+fg+'" data-go="'+d+'" aria-label="'+mdLabel(d)+' '+c+'/'+t+'">'+mdShort(d)+(MOCK[n]?'<span class="m" style="'+fg+'">실전</span>':(lite?'<span class="m lite" style="'+fg+'">1시간</span>':(SCHED[n-1][1]==='speak'?'<span class="m sp" style="'+fg+'">말하기</span>':'')))+'</button>';
     }
   }
-  h+='</div><div class="legend"><span>‘실전’ = 모의고사 날</span><span>‘1시간’ = 근무 기간</span><span>테두리 = 오늘</span></div></div>';
+  h+='</div><div class="legend"><span>‘실전’ = 모의고사 날</span><span>‘1시간’ = 근무 기간</span><span>‘말하기’ = 출국 준비</span><span>테두리 = 오늘</span></div></div>';
 
   const rows=[];for(const n of Object.keys(MOCK).map(Number)){const d=DAYS[n-1];const m=mockResult(d);if(m)rows.push([d,MOCK[n],m])}
   h+='<div class="sec"><h2>모의고사 기록</h2><div class="small muted">처음 보는 문제의 결과만. 오답 25개 이하가 900점권 신호입니다(대략적인 기준).</div><div class="tbl"><table><thead><tr><th>날짜</th><th>자료</th><th class="n">LC</th><th class="n">RC</th><th class="n">오답</th><th class="n">RC 완주</th></tr></thead><tbody>';
@@ -549,10 +629,12 @@ function renderOverview(){
   h+='<div class="card"><h3>목표 정답 수</h3><ul><li>LC: P1 6 · P2 23 · P3 36 · P4 28</li><li>RC: P5 27 · P6 14 · P7 48</li><li>합계 오답 18개 안팎</li></ul></div>';
   h+='<div class="card"><h3>내 약점 (10/30 진단)</h3><ul><li>어휘·단어 조합 (확인됨)</li><li>답 옮겨 적기 실수 2/40</li><li>Part 7 속도 (미측정)</li></ul></div>';
   h+='</div></div>';
-  h+='<div class="sec small muted">시험 1월 31일(일) · 정기접수 1/18 오전 10시까지 · 성적 발표 2월 9일 · 예비 회차 2월 14일 (정기접수 2/1까지)</div>';
+  h+=promptsHTML();
+  h+='<div class="sec small muted">시험 1월 31일(일) · 정기접수 1/18 오전 10시까지 · 성적 발표 2월 9일 · 출국 2월 15일</div>';
   view.innerHTML=h;
 }
 
+function selectPre(btn){try{const pre=btn.closest('.card').querySelector('pre');const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='길게 눌러 복사'}catch(_){}}
 function render(){
   header();
   if(tab==='today')renderToday();else if(tab==='week')renderWeek();else renderOverview();
@@ -562,6 +644,9 @@ function render(){
 document.addEventListener('click',e=>{
   const tb=e.target.closest('.tab');
   if(tb){tab=tb.dataset.tab;try{history.replaceState(null,'','#'+tab)}catch(_){location.hash=tab}if(tab==='today'&&!view.dataset.keep)viewKey=viewKey;render();return}
+  const cp=e.target.closest('[data-copy]');
+  if(cp){const t=PROMPTS[+cp.dataset.copy][1];const done=()=>{cp.textContent='복사됨';setTimeout(()=>{cp.textContent='복사'},1500)};
+    try{navigator.clipboard.writeText(t).then(done,()=>{selectPre(cp)})}catch(_){selectPre(cp)}return}
   const go=e.target.closest('[data-go]');
   if(go){viewKey=go.dataset.go;tab='today';try{history.replaceState(null,'','#today')}catch(_){}render();window.scrollTo({top:0});return}
   const b=e.target.closest('.item');
