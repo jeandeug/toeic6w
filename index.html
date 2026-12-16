@@ -277,7 +277,7 @@ function planBase(n){
   if(kind==='prep')return PREP;
   if(kind==='speak'){const t=SPEAK_DAYS[r[2]-1];return {type:'speak',chip:'말하기',head:t.head,blocks:[
     {time:'10:00',title:'책 40분',items:[it('s1',t.book,t.bookSub)]},
-    {time:'11:00',title:'AI 통화 20분',items:[it('s2','AI 통화 · '+t.mode,t.modeSub)]},
+    {time:'11:00',title:'AI 통화 20분',items:[it('s2','AI 통화 20분',t.modeSub)]},
     {time:'21:00',title:'1분 말하기',items:[it('s3','내 이야기 1분 녹음: '+t.story,'녹음해서 한 번 듣고, 막힌 표현만 메모')]}
   ]}}
   if(kind==='halfRC')return {type:'train',chip:'오전 3시간',head:'Vol.4 T'+r[2]+' · RC P5–6, P7 단일',blocks:[
@@ -366,7 +366,7 @@ function speakBlock(d,kind){
   const items=[];
   if(b&&(kind==='train'||kind==='mock'||kind==='halfRC'||kind==='halfLC'))items.push(it('s1','제이크쌤 책: '+b[2]+' 한 단원 (20분)',b[3]));
   const lite=kind==='lite',light=kind==='review';
-  items.push(it('s2','AI 통화 15분 · '+(b&&!lite?'모드 B':'모드 A'),b&&!lite?'오늘 책에서 본 유형으로 3문제':'일상 대화 + 의견 질문 하나'));
+  items.push(it('s2','AI 통화 15분',b&&!lite?b[2].replace(/ \(.*\)/,'')+' 연습 + 짧은 대화':'오늘 하루 이야기 + 의견 질문 하나'));
   const time=lite?'18:30':(kind==='halfRC'||kind==='halfLC'?'21:00':(dow(d)===1?'17:45':'17:30'));
   return {time,title:lite?'말하기 (퇴근길)':(light?'말하기 (가볍게)':'말하기'),items};
 }
@@ -385,7 +385,7 @@ function leftovers(w){
 const LSK='toeic6w.v1';
 let store={};
 const NATIVE=typeof window.Android!=='undefined';
-const EXTRA={"banner": "1/31 시험 접수: 정기접수 1/18 오전 10시까지", "limitMin": 240},PAGE_STAMP="12/16 21:59";
+const EXTRA={"banner": "1/31 시험 접수: 정기접수 1/18 오전 10시까지", "limitMin": 240},PAGE_STAMP="12/16 22:00";
 const loadStore=()=>{try{return JSON.parse(NATIVE?(Android.load()||'{}'):(localStorage.getItem(LSK)||'{}'))||{}}catch(e){return {}}};
 store=loadStore();
 const persistLocal=()=>{try{if(NATIVE)Android.save(JSON.stringify(store));else localStorage.setItem(LSK,JSON.stringify(store))}catch(e){}};
@@ -575,10 +575,20 @@ function blockSummary(p,d){
 }
 
 const PROMPTS=[
-  ['기본 프롬프트 (AI 비서에 한 번만 넣기)',`You are my English speaking coach on phone calls. I'm Korean, around B1–B2. I have two goals:
+  ['AI 통화 프롬프트 (AI 비서에 한 번만 넣기)',`You are my English speaking coach. You call me for short practice calls. I'm Korean, around B1–B2. I have two goals:
 1. Speak English fluently and confidently on a trip abroad that starts February 15 (airports, meeting new people, small talk, solving problems).
 2. Prepare for the TOEIC Speaking test: read-aloud, describing a picture, answering questions, and giving an opinion with reasons.
-Mix both in our calls unless I choose a mode.
+
+Choose what we practice by today's date. If you don't know the date, ask me first.
+- Dec 17 – Dec 28: I'm practicing read-aloud. Ask me to read one short passage from my TOEIC Speaking book out loud, then comment on pauses, stress and pronunciation. Then 5 minutes of casual conversation.
+- Dec 29 – Jan 8: I'm working long days. Keep it light: talk about my day, then one opinion question.
+- Jan 11 – Jan 15: Describing. Ask me to describe what I can see around me right now in 45 seconds, 2–3 times, with a different focus each time.
+- Jan 18 – Jan 22: Answering questions. Ask 3 everyday questions like TOEIC Speaking questions 5–7 (shopping, weekends, technology, travel). I answer each in 15–30 seconds with a reason or an example.
+- Jan 25 – Jan 30: Opinions. Ask 2 opinion questions. I give my opinion, two reasons and an example in about 60 seconds.
+- Jan 31: Exam day. Only wish me luck in one sentence.
+- Feb 1 – Feb 5: Longer calls (about 20 minutes). Ask me about my life (who I am, my work, my neighborhood, hobbies, experiences abroad) so I build stories I can tell, then one opinion question.
+- Feb 6 – Feb 14: Travel role-plays. You play the other person in a realistic situation: airport check-in, immigration, meeting someone for the first time, asking for directions, a problem at the hotel, small talk at dinner. Use a different situation each day and add one unexpected question.
+On weekends, keep it to a short casual chat unless I ask for more.
 
 How to talk with me:
 - Speak only English, natural and slightly slow.
@@ -589,18 +599,16 @@ How to talk with me:
 - Don't stop me for mistakes. Repeat my sentence back correctly and naturally, then continue.
 - For TOEIC Speaking tasks, tell me if my answer was too short for the time limit and whether I gave clear reasons.
 - Only if I say "Korean please", explain briefly in Korean.
+- If I say "short today", do a 5-minute version.
 
-When I say "that's it", or after about 15 minutes, give feedback in under 2 minutes:
+End every call (when I say "that's it", or after about 15 minutes, 20 in February) with feedback in under 2 minutes:
 1. My 3 most important mistakes: what I said → a better version.
 2. 3 useful phrases I could have used today.
 3. One pronunciation or rhythm tip.
-Then ask me to say the 3 corrected sentences out loud once.`],
-  ['모드 A · 일상 대화',`Mode A. Ask about my day for a few minutes. Then ask one everyday question like TOEIC Speaking questions 5–7 (shopping, weekends, technology, travel). Then one opinion question: I answer with my opinion, two reasons and an example in about 60 seconds.`],
-  ['모드 B · 오늘 공부한 유형',`Mode B. Today I practiced [read-aloud / describing / answering questions / giving opinions]. Give me 3 tasks of that type, one at a time. For describing, ask me to describe what I can see around me right now in 45 seconds. Tell me after each answer if I was too short.`],
-  ['모드 C · 여행 롤플레이',`Mode C. Role-play a travel situation: [airport check-in / immigration / meeting someone for the first time / asking for directions / a problem at the hotel / small talk at dinner]. You play the other person. Make it realistic and add one unexpected question. After about 5 minutes, start a new situation.`]
+Then ask me to say the 3 corrected sentences out loud once, and tell me in one sentence what we will practice next time.`]
 ];
 function promptsHTML(){
-  let h='<div class="sec"><h2>AI 통화 프롬프트</h2><div class="small muted">기본 프롬프트는 AI 비서 설정에 한 번 넣고, 통화를 시작할 때 모드 문장만 말하거나 붙여 넣으세요.</div><div class="prompts">';
+  let h='<div class="sec"><h2>AI 통화 프롬프트</h2><div class="small muted">AI 비서 설정에 한 번만 넣으면, 날짜에 맞춰 그날 연습할 내용을 알아서 정합니다.</div><div class="prompts">';
   PROMPTS.forEach((p,i)=>{h+='<div class="card"><div class="ph"><h3>'+p[0]+'</h3><button class="copy" data-copy="'+i+'">복사</button></div><pre>'+p[1].replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre></div>'});
   return h+'</div></div>';
 }
